@@ -54,7 +54,7 @@ module mul16 #(
             mplier <= b;
             cnt    <= '0;
         end else if (state == CALC) begin
-            if (b[cnt])    acc <= acc + mcand;   // cong khi bit hien tai cua so nhan = 1
+            if (mplier[0])     acc <= acc + mcand;   // cong khi bit hien tai cua so nhan = 1 
             mcand  <= mcand << 1;
             mplier <= mplier >> 1;
             cnt    <= cnt + 1'b1;
