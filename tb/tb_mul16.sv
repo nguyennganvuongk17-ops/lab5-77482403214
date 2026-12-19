@@ -50,7 +50,11 @@ n_gui = n_gui + 1;
     endtask
 
     // ---------- Backpressure ----------
-    initial resp_ready = 1'b1;   // TODO (buoc 3): thay bang resp_ready ngau nhien
+    int unsigned r_bp;
+always @(negedge clk) begin
+  r_bp = $urandom;
+  resp_ready = (r_bp[1:0] != 2'b00); // 3/4 so chu ky san sang
+end
 
     // ---------- Scoreboard, kiem tra giao thuc, do phu ----------
     logic [2*W-1:0] exp_q [0:MAXQ-1];   // hang doi vong: ket qua mong doi
