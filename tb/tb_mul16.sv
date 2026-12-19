@@ -61,6 +61,9 @@ end
     int             wr = 0, rd = 0;     // vi tri ghi, vi tri doc
 
     always @(posedge clk) begin
+        logic           prev_resp_valid = 1'b0;
+logic           prev_resp_ready = 1'b0;
+logic [2*W-1:0] prev_p          = '0;
   if (!rst) begin
     if (resp_valid && resp_ready) begin
       if (rd == wr) begin
@@ -83,6 +86,31 @@ end
       wr = wr + 1;
     end
   end
+  // A1: resp_valid = 1 va resp_ready = 0 o chu ky truoc thi giu nguyen resp_valid va p
+if (prev_resp_valid && !prev_resp_ready) begin
+  if (!resp_valid) begin
+    errors = errors + 1;
+    if (errors <= 10)
+      $display("LOI A1 t=%0t: resp_valid bi ha khi resp_ready=0", $time);
+  end
+  if (p !== prev_p) begin
+    errors = errors + 1;
+    if (errors <= 10)
+      $display("LOI A1 t=%0t: p bi doi tu 0x%h sang 0x%h khi resp_ready=0", $time, prev_p, p);
+  end
+end
+
+// A2: req_ready va resp_valid khong duoc cung bang 1
+if (req_ready && resp_valid) begin
+  errors = errors + 1;
+  if (errors <= 10)
+    $display("LOI A2 t=%0t: req_ready va resp_valid cung bang 1", $time);
+end
+
+// Cap nhat trang thai cho chu ky sau
+prev_resp_valid <= resp_valid;
+prev_resp_ready <= resp_ready;
+prev_p          <= p;
 end     
     // TODO (buoc 4): kiem tra giao thuc A1-A4 (trong cung khoi always)
     // TODO (buoc 5): dem do phu (trong cung khoi always)
