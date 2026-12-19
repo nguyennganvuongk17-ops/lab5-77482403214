@@ -61,6 +61,9 @@ end
     int             wr = 0, rd = 0;     // vi tri ghi, vi tri doc
 
     always @(posedge clk) begin
+        int cov_bp   = 0; // chu ky backpressure
+int cov_zero = 0; // nhan voi 0
+int cov_max  = 0; // nhan voi 16'hFFFF
         logic           prev_resp_valid = 1'b0;
 logic           prev_resp_ready = 1'b0;
 logic [2*W-1:0] prev_p          = '0;
@@ -111,6 +114,12 @@ end
 prev_resp_valid <= resp_valid;
 prev_resp_ready <= resp_ready;
 prev_p          <= p;
+// Buoc 5: Dem do phu
+if (resp_valid && !resp_ready) cov_bp = cov_bp + 1;
+if (req_valid && req_ready) begin
+  if (a == 16'd0 || b == 16'd0)       cov_zero = cov_zero + 1;
+  if (a == 16'hFFFF || b == 16'hFFFF) cov_max  = cov_max + 1;
+end
 end     
     // TODO (buoc 4): kiem tra giao thuc A1-A4 (trong cung khoi always)
     // TODO (buoc 5): dem do phu (trong cung khoi always)
@@ -167,5 +176,10 @@ end
         #2000000;
         $display("FAIL: het thoi gian (gui %0d, nhan %0d)", n_gui, n_nhan);
         $finish;
+        $display("---- DO PHU (COVERAGE) ----");
+$display("Backpressure cycles : %0d", cov_bp);
+$display("Zero operand mults  : %0d", cov_zero);
+$display("Max operand mults   : %0d", cov_max);
+
     end
 endmodule
